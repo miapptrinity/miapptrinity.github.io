@@ -1,5 +1,5 @@
 /* Funcionamiento sin señal: solo guarda los archivos de la propia app. Nunca toca las llamadas al script de Google. */
-var VERSION = 'trinity-v1-2';
+var VERSION = 'trinity-v1-3';
 var ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));

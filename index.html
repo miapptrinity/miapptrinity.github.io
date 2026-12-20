@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YySm5dA/d0sh0c0sJXjRiozb4wkKc7qOoYyUYHnL7HI='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NRppKwBl/KVGpCrLyo8GhYC3oR/raArvw8PhC5VWO5c='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
 <meta name="theme-color" content="#e0525e">
@@ -135,6 +135,47 @@ tr.ina select,tr.ina input.food{background:#f0f0f0;color:#aaa;border-color:#eee}
 .perfil h4{margin:16px 4px 8px;color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:4000;max-width:90%;text-align:center}
 #toast.err{background:#b71c1c}
+/* fase 2: agua, pasos, actividad */
+.cifra{font-weight:700;font-size:13px;color:var(--gris)}
+.cifra b{font-size:15px;color:var(--tinta)}
+.cifra.g{display:block;margin-bottom:8px;font-size:12px}
+.cifra.g b{font-size:24px}
+.okv{font-style:normal;display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--verde);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.vasos{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.vaso{width:38px;height:46px;border:2px solid #90caf9;border-radius:6px 6px 12px 12px;background:#fff;color:#1565c0;font-size:20px;font-weight:700;padding:0;line-height:1}
+.vaso.lleno{background:#42a5f5;border-color:#1e88e5}
+.nota{display:block;color:var(--gris);font-size:11px;margin-top:8px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dos .card{margin-bottom:12px}
+.dos small{display:block;min-height:14px;color:var(--gris);font-size:11px;margin-top:6px}
+.btn.chico{padding:10px;font-size:14px;margin-top:10px}
+.act{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #f0f0f0;max-width:520px;margin:0 auto}
+.act .ai{width:42px;height:42px;border-radius:12px;background:#f1f3f4;display:flex;align-items:center;justify-content:center;font-size:22px}
+.act b{flex:1;font-size:15px}
+.act .mas{width:36px;height:36px;border-radius:50%;border:0;background:#f1f3f4;font-size:20px;color:var(--tinta)}
+.dr.fijo{cursor:default}
+.dr .x{border:0;background:none;color:var(--gris);font-size:16px;padding:6px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:0;border-radius:10px;background:#f1f3f4;padding:8px 10px;font-size:12px;color:var(--tinta)}
+.chip.on{background:var(--rojo-s);color:var(--rojo);font-weight:700}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* fase 2: progreso */
+.meta{font-size:13px;font-weight:700;color:var(--gris)}
+.meta.ok{color:var(--verde-o)}
+.peso-g{font-size:14px;color:var(--gris);margin:2px 0 10px}
+.peso-g b{font-size:44px;color:var(--tinta);line-height:1}
+.bar.grande{height:10px}
+.graf{width:100%;height:auto;display:block}
+.graf circle{cursor:pointer}
+.graf-i{text-align:center;font-size:13px;font-weight:700;margin-top:4px;min-height:18px}
+.vacio.chico{padding:24px 10px}
+.seccion{margin:16px 4px 8px;color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.medidas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.med{border:0;background:#fff;border-radius:16px;padding:12px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.med-t{display:flex;justify-content:space-between;color:var(--gris);font-size:12px}
+.med-v{margin:4px 0 2px;font-size:12px;color:var(--gris)}
+.med-v b{font-size:22px;color:var(--tinta)}
+.med small{color:var(--gris);font-size:11px}
 </style>
 </head>
 <body>
@@ -189,9 +230,10 @@ tr.ina select,tr.ina input.food{background:#f0f0f0;color:#aaa;border-color:#eee}
       <div class="card-t"><span>Comidas</span><button id="btn-vertodo" type="button">Ver todo &gt;</button></div>
       <div id="comidas" class="comidas"></div>
     </div>
+    <div id="extra-nut"></div>
   </section>
   <section id="v-est" class="vista" hidden><div class="card vacio">📊 Estadísticas<br><br>Disponible en una fase posterior.</div></section>
-  <section id="v-prog" class="vista" hidden><div class="card vacio">📈 Progreso<br><br>Disponible en una fase posterior.</div></section>
+  <section id="v-prog" class="vista" hidden><div id="prog-cont"></div></section>
   <nav id="menu" aria-label="Menú principal">
     <button id="m-nut" class="on" type="button"><span class="mi">🍎</span>Nutrición</button>
     <button id="m-est" type="button"><span class="mi">📊</span>Estadísticas</button>
@@ -217,7 +259,17 @@ var MACROS = [
   { k: 'grasa', n: 'Grasas', ic: '🥑', c: '#ef6c00' },
   { k: 'fibra', n: 'Fibra', ic: '🥦', c: '#2e7d32' }
 ];
-var RE_PERFIL = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ]{2,20}$/;
+var VASO = 250;
+var ACTIVIDADES = [
+  { n: 'Correr', i: '🏃', met: 9.8 }, { n: 'Entrenamiento', i: '🏋️', met: 5.0 }, { n: 'Yoga', i: '🧘', met: 2.5 },
+  { n: 'Ciclismo', i: '🚴', met: 7.5 }, { n: 'Natación', i: '🏊', met: 6.0 },
+  { n: 'Calistenia Fuerza', i: '💪', met: 5.0 }, { n: 'Calistenia Cardio', i: '🤸', met: 8.0 }
+];
+var DURACIONES = [{ t: '15 min', m: 15 }, { t: '30 min', m: 30 }, { t: '45 min', m: 45 }, { t: '60 min', m: 60 }, { t: '90 min', m: 90 },
+  { t: '2 hrs', m: 120 }, { t: '2 hrs 30 min', m: 150 }, { t: '3 hrs', m: 180 }];
+var MEDIDAS = ['Cintura', 'Pecho', 'Cadera', 'Brazo', 'Muslo', 'Hombros'];
+var PESO_DEFECTO = 75;
+var RE_PERFIL =/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ]{2,20}$/;
 var RE_ALIM = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ().,%\/&'+-]{0,59}$/;
 var ERRORES = {
   auth: 'Perfil o PIN incorrecto, o el perfil está bloqueado 15 minutos.',
@@ -312,6 +364,10 @@ var cola = ls.get('cola', []);
 var colaAlim = ls.get('colaAlim', []);
 var fallidas = ls.get('fallidas', []);
 var perfilPend = ls.get('perfilPend', false);
+var cuerpo = ls.get('cuerpo', []);
+if (!Array.isArray(cuerpo)) cuerpo = [];
+var colaCuerpo = ls.get('colaCuerpo', []);
+if (!Array.isArray(colaCuerpo)) colaCuerpo = [];
 var sincBusy = false;
 var ultimoSinc = 0;
 
@@ -345,7 +401,10 @@ function normHoy(h) {
         gramos: num(r.gramos), kcal: num(r.kcal), prot: num(r.prot), grasa: num(r.grasa), carb: num(r.carb), fibra: num(r.fibra),
         hora: /^\d{2}:\d{2}$/.test(r.hora || '') ? r.hora : '00:00' };
     }),
-    agua: num(h.agua), pasos: num(h.pasos), kcalQ: num(h.kcalQ), entrenos: num(h.entrenos)
+    agua: clamp(num(h.agua), 0, 20000), pasos: clamp(num(h.pasos), 0, 200000), kcalQ: num(h.kcalQ), entrenos: num(h.entrenos),
+    ent: (Array.isArray(h.ent) ? h.ent : []).filter(function (e) {
+      return e && typeof e.id === 'string' && ACTIVIDADES.some(function (a) { return a.n === e.tipo; });
+    }).slice(0, 30).map(function (e) { return { id: String(e.id).slice(0, 50), tipo: e.tipo, min: clamp(num(e.min), 1, 720), kcal: clamp(num(e.kcal), 0, 20000) }; })
   };
 }
 function guardarHoy() { ls.set('hoy', hoy); }
@@ -397,7 +456,7 @@ function nombreOk(v) { v = String(v).trim().replace(/\s+/g, ' '); return RE_PERF
 function tras(j, n) {
   var dueno = ls.get('dueno', '');
   if (dueno !== n.toLowerCase()) {
-    ls.wipe(); perfil = normPerfil({}); hoy = normHoy({}); hist = {}; cola = []; colaAlim = []; fallidas = []; perfilPend = false;
+    ls.wipe(); perfil = normPerfil({}); hoy = normHoy({}); hist = {}; cola = []; colaAlim = []; fallidas = []; perfilPend = false; cuerpo = []; colaCuerpo = [];
     ls.set('dueno', n.toLowerCase());
   }
   sesion = { n: n, t: String(j.token) }; ls.set('sesion', sesion);
@@ -534,10 +593,163 @@ function renderNut() {
     var s = 0; hoy.reg.forEach(function (r) { if (r.comida === c.n) s += r.kcal; });
     comRefs[c.n].textContent = r0(s) + ' kcal';
   });
+  renderExtra();
 }
 function irA(v) {
   ['nut', 'est', 'prog'].forEach(function (k) { $('v-' + k).hidden = k !== v; $('m-' + k).className = k === v ? 'on' : ''; });
+  if (v === 'prog') renderProg();
+  if (v === 'nut') renderNut();
   window.scrollTo(0, 0);
+}
+
+/* ================= Agua, Pasos y Actividad ================= */
+var extraRefs = null;
+function miles(n) { return String(r0(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/* Peso para estimar calorías: el último registrado; si no hay, la meta o un valor por defecto. */
+function pesoRef() {
+  var p = pesoActual();
+  if (p) return { kg: p.v, real: true };
+  if (perfil.metaPeso > 0) return { kg: perfil.metaPeso, real: false };
+  return { kg: PESO_DEFECTO, real: false };
+}
+function kcalPasos(pasos) {
+  var km = pasos * (perfil.estatura * 0.415) / 100000;
+  return km * pesoRef().kg * 0.5;
+}
+function kcalEntreno(met, min) { return Math.max(0, (met - 1) * pesoRef().kg * (min / 60)); }
+function kcalEntrenos() { var s = 0; hoy.ent.forEach(function (e) { s += e.kcal; }); return s; }
+function recalcQ() {
+  hoy.entrenos = hoy.ent.length;
+  hoy.kcalQ = r0(kcalPasos(hoy.pasos) + kcalEntrenos());
+}
+function construirExtra() {
+  var cont = $('extra-nut'); cont.replaceChildren();
+  var r = { vasos: el('div', { class: 'vasos' }), aguaV: el('b', { text: '0' }), aguaM: el('span', { text: '/ 2,000 ml' }), ok: el('i', { class: 'okv', text: '✓', hidden: true }),
+    pasosV: el('b', { text: '0' }), pasosM: el('span', { text: '/ 8,000' }), pasosBar: el('i'), pasosK: el('small', { text: '' }),
+    actK: el('b', { text: '0' }), actN: el('span', { text: '/ 0' }) };
+  r.ok.hidden = true;
+  cont.append(
+    el('div', { class: 'card' },
+      el('div', { class: 'card-t' }, el('span', { text: '💧 Agua' }), el('span', { class: 'cifra' }, r.aguaV, ' ', r.aguaM, ' ', r.ok)),
+      r.vasos, el('small', { class: 'nota', text: 'Cada vaso = 250 ml. Toca el último vaso azul para deshacer.' })),
+    el('div', { class: 'dos' },
+      el('div', { class: 'card' },
+        el('div', { class: 'card-t' }, el('span', { text: '👣 Pasos' })),
+        el('div', { class: 'cifra g' }, r.pasosV, ' ', r.pasosM), el('div', { class: 'bar' }, r.pasosBar), r.pasosK,
+        el('button', { type: 'button', class: 'btn sec chico', text: 'Caminar', on: { click: abrirPasos } })),
+      el('div', { class: 'card' },
+        el('div', { class: 'card-t' }, el('span', { text: '🔥 Actividad' }), el('button', { type: 'button', text: '>', 'aria-label': 'Abrir actividad', on: { click: abrirEntrenamiento } })),
+        el('div', { class: 'cifra g' }, r.actK, ' ', r.actN), el('small', { text: 'kcal / entrenos' }),
+        el('button', { type: 'button', class: 'btn sec chico', text: 'Agregar', on: { click: abrirEntrenamiento } }))));
+  extraRefs = r;
+}
+function renderExtra() {
+  if (!extraRefs) construirExtra();
+  var r = extraRefs, meta = perfil.aguaMl;
+  recalcQ();
+  r.aguaV.textContent = miles(hoy.agua); r.aguaM.textContent = '/ ' + miles(meta) + ' ml';
+  r.ok.hidden = !(hoy.agua >= meta);
+  var llenos = Math.floor(hoy.agua / VASO), total = Math.min(48, Math.max(Math.ceil(meta / VASO), llenos + 1));
+  r.vasos.replaceChildren();
+  for (var i = 0; i < total; i++) {
+    (function (i) {
+      var lleno = i < llenos, mas = i === llenos;
+      r.vasos.append(el('button', { type: 'button', class: 'vaso' + (lleno ? ' lleno' : ''), 'aria-label': lleno ? 'Vaso ' + (i + 1) + ' lleno' : 'Agregar vaso',
+        text: mas ? '+' : '', on: { click: function () {
+          if (mas) { hoy.agua = Math.min(20000, hoy.agua + VASO); }
+          else if (i === llenos - 1) { hoy.agua = Math.max(0, hoy.agua - VASO); }
+          else { toast('Toca el último vaso azul para deshacer'); return; }
+          guardarHoy(); renderNut();
+        } } }));
+    })(i);
+  }
+  r.pasosV.textContent = miles(hoy.pasos); r.pasosM.textContent = '/ ' + miles(perfil.pasosMeta);
+  r.pasosBar.style.width = Math.min(100, perfil.pasosMeta > 0 ? hoy.pasos / perfil.pasosMeta * 100 : 0) + '%';
+  r.pasosBar.className = hoy.pasos >= perfil.pasosMeta && perfil.pasosMeta > 0 ? '' : 'neutro';
+  r.pasosK.textContent = hoy.pasos > 0 ? '≈ ' + r0(kcalPasos(hoy.pasos)) + ' kcal' : ' ';
+  r.actK.textContent = miles(kcalEntrenos()); r.actN.textContent = '/ ' + hoy.ent.length;
+  $('kc-quem').textContent = miles(hoy.kcalQ);
+}
+function abrirPasos() {
+  var inp = el('input', { type: 'number', inputMode: 'numeric', min: '0', max: '200000', step: '1', value: String(hoy.pasos) });
+  var info = el('p'), guardar = el('button', { type: 'button', class: 'btn pri', text: 'Guardar' }), capa;
+  function vista() {
+    var v = Number(inp.value), ok = inp.value !== '' && isFinite(v) && v >= 0 && v <= 200000 && Math.floor(v) === v;
+    guardar.disabled = !ok;
+    info.textContent = ok ? '≈ ' + r0(kcalPasos(v)) + ' kcal quemadas (con ' + r2(pesoRef().kg) + ' kg y ' + r0(perfil.estatura) + ' cm)' : 'Escribe un número de pasos entre 0 y 200,000.';
+  }
+  inp.addEventListener('input', vista); vista();
+  guardar.addEventListener('click', function () {
+    var v = Number(inp.value); if (!(isFinite(v) && v >= 0 && v <= 200000)) return;
+    hoy.pasos = Math.floor(v); guardarHoy(); renderNut(); capa.remove();
+  });
+  capa = el('div', { class: 'modal' }, el('div', { class: 'caja' },
+    el('h3', { text: 'Pasos del día' }), el('p', { text: 'Se reemplaza el total de hoy. Se reinicia en 0 con Limpiar día.' }),
+    el('label', { text: 'Pasos' }), inp, info, guardar,
+    el('button', { type: 'button', class: 'btn sec', text: 'Cancelar', on: { click: function () { capa.remove(); } } })));
+  document.body.append(capa);
+  setTimeout(function () { inp.focus(); inp.select(); }, 150);
+}
+function abrirEntrenamiento() {
+  var capa = el('div', { class: 'capa' }), lista = el('div', { class: 'diario' }), hoyL = el('div', { class: 'diario' });
+  function pintarHoy() {
+    hoyL.replaceChildren();
+    if (!hoy.ent.length) return;
+    hoyL.append(el('div', { class: 'dh', text: 'Hoy' }));
+    hoy.ent.forEach(function (e) {
+      hoyL.append(el('div', { class: 'dr fijo' },
+        el('div', null, el('b', { text: e.tipo }), el('span', { text: durTxt(e.min) + ' · ' + r0(e.kcal) + ' kcal' })),
+        el('button', { type: 'button', class: 'x', text: '✕', 'aria-label': 'Eliminar ' + e.tipo, on: { click: function () {
+          dialogo('Eliminar entrenamiento', '¿Eliminar «' + e.tipo + ' · ' + durTxt(e.min) + '» de hoy?', [
+            { t: 'Sí, eliminar', c: 'pri', f: function () { hoy.ent = hoy.ent.filter(function (x) { return x.id !== e.id; }); guardarHoy(); renderNut(); pintarHoy(); } },
+            { t: 'Cancelar', c: 'sec' }]);
+        } } })));
+    });
+  }
+  ACTIVIDADES.forEach(function (a) {
+    lista.append(el('div', { class: 'act' }, el('span', { class: 'ai', text: a.i }), el('b', { text: a.n }),
+      el('button', { type: 'button', class: 'mas', text: '+', 'aria-label': 'Agregar ' + a.n, on: { click: function () { abrirDuracion(a, pintarHoy); } } })));
+  });
+  pintarHoy();
+  capa.append(el('button', { class: 'cerrar', type: 'button', text: '✕', 'aria-label': 'Cerrar', on: { click: function () { capa.remove(); } } }),
+    el('div', { class: 'capa-t', text: 'Agregar' }), lista, hoyL);
+  document.body.append(capa);
+}
+function durTxt(min) {
+  var h = Math.floor(min / 60), m = min % 60;
+  return (h ? h + (h === 1 ? ' hr' : ' hrs') : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : '');
+}
+function abrirDuracion(act, alTerminar) {
+  var hh = el('input', { type: 'number', inputMode: 'numeric', min: '0', max: '12', step: '1', value: '0' });
+  var mm = el('input', { type: 'number', inputMode: 'numeric', min: '0', max: '59', step: '1', value: '30' });
+  var info = el('p'), chips = el('div', { class: 'chips' }), agregar = el('button', { type: 'button', class: 'btn pri', text: 'Agregar' }), capa;
+  function minutos() {
+    var h = Number(hh.value), m = Number(mm.value);
+    if (hh.value === '' || mm.value === '' || !isFinite(h) || !isFinite(m) || h < 0 || m < 0 || h > 12 || m > 59 || Math.floor(h) !== h || Math.floor(m) !== m) return 0;
+    return h * 60 + m;
+  }
+  function vista() {
+    var t = minutos(), ok = t >= 1 && t <= 720;
+    agregar.disabled = !ok;
+    var pr = pesoRef();
+    info.textContent = ok ? '≈ ' + r0(kcalEntreno(act.met, t)) + ' kcal quemadas' + (pr.real ? ' (con ' + r2(pr.kg) + ' kg)' : ' (estimado con ' + r2(pr.kg) + ' kg; registra tu peso en Progreso)')
+      : 'Indica una duración de 1 minuto a 12 horas.';
+    Array.prototype.forEach.call(chips.children, function (c, i) { c.className = 'chip' + (DURACIONES[i].m === t ? ' on' : ''); });
+  }
+  DURACIONES.forEach(function (d) {
+    chips.append(el('button', { type: 'button', class: 'chip', text: d.t, on: { click: function () { hh.value = String(Math.floor(d.m / 60)); mm.value = String(d.m % 60); vista(); } } }));
+  });
+  hh.addEventListener('input', vista); mm.addEventListener('input', vista); vista();
+  agregar.addEventListener('click', function () {
+    var t = minutos(); if (!(t >= 1 && t <= 720) || hoy.ent.length >= 30) { if (hoy.ent.length >= 30) toast('Máximo 30 entrenamientos por día', true); return; }
+    hoy.ent.push({ id: uuid(), tipo: act.n, min: t, kcal: r0(kcalEntreno(act.met, t)) });
+    guardarHoy(); renderNut(); capa.remove(); if (alTerminar) alTerminar(); toast('✅ ' + act.n + ' agregado');
+  });
+  capa = el('div', { class: 'modal' }, el('div', { class: 'caja' },
+    el('h3', { text: act.n }), el('p', { text: 'Duración del entrenamiento' }), chips,
+    el('div', { class: 'hm' }, el('div', null, el('label', { text: 'Horas' }), hh), el('div', null, el('label', { text: 'Minutos' }), mm)),
+    info, agregar, el('button', { type: 'button', class: 'btn sec', text: 'Cancelar', on: { click: function () { capa.remove(); } } })));
+  document.body.append(capa);
 }
 
 /* ================= opciones de comida ================= */
@@ -764,6 +976,7 @@ function enviarPerfil() {
 }
 function persistir() {
   perfil = normPerfil(perfil); guardarPerfilLocal(); renderNut();
+  if (!$('v-prog').hidden) renderProg();
   perfilPend = true; ls.set('perfilPend', true);
   clearTimeout(envT); envT = setTimeout(enviarPerfil, 900);
 }
@@ -847,7 +1060,8 @@ function sumaHist(fecha, d) {
   hist[fecha] = h;
 }
 function limpiarDia() {
-  var vacio = !hoy.reg.length && !hoy.agua && !hoy.pasos && !hoy.kcalQ && !hoy.entrenos;
+  recalcQ();
+  var vacio =!hoy.reg.length && !hoy.agua && !hoy.pasos && !hoy.kcalQ && !hoy.entrenos;
   if (vacio) { toast('No hay nada que limpiar hoy'); return; }
   dialogo('Limpiar día', '¿Quiere registrar sus alimentos hoy ' + fechaLarga(new Date()) + '?', [
     { t: 'Sí', c: 'pri', f: function () { cerrarDia(hoyStr(), false); } },
@@ -874,6 +1088,7 @@ function elegirDia() {
 }
 function cl(v, max) { return Math.min(max, Math.max(0, r2(num(v)))); }
 function cerrarDia(fecha, tarde) {
+  recalcQ();
   var t = totales();
   var item = {
     id: uuid(),
@@ -909,6 +1124,145 @@ function vaciarCola() {
   return paso().catch(function () {});
 }
 
+/* ================= Progreso (peso y medidas) ================= */
+var NS_SVG = 'http://www.w3.org/2000/svg';
+function sv(tag, a) { var n = document.createElementNS(NS_SVG, tag); for (var k in a) n.setAttribute(k, String(a[k])); return n; }
+function r1(v) { return Math.round(v * 10) / 10; }
+function fechaCorta(f) { var d = parseYmd(f); return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
+function rangoCuerpo(t) { return t === 'Peso' ? [20, 400] : [5, 400]; }
+function tipoValido(t) { return t === 'Peso' || MEDIDAS.indexOf(t) >= 0; }
+/* Un valor por fecha (el último que se registró ese día), ordenado por fecha. */
+function serie(t) {
+  var m = Object.create(null);
+  cuerpo.forEach(function (r) { if (r.t === t) m[r.f] = r.v; });
+  return Object.keys(m).sort().map(function (f) { return { f: f, v: m[f] }; });
+}
+function pesoActual() { var s = serie('Peso'); return s.length ? s[s.length - 1] : null; }
+function addCuerpo(tipo, valor, fecha) {
+  cuerpo.push({ f: fecha, t: tipo, v: valor }); ls.set('cuerpo', cuerpo);
+  colaCuerpo.push({ id: uuid(), fecha: fecha, tipo: tipo, valor: valor }); ls.set('colaCuerpo', colaCuerpo);
+  vaciarColaCuerpo();
+}
+function vaciarColaCuerpo() {
+  if (!sesion) return Promise.resolve();
+  function paso() {
+    if (!colaCuerpo.length) return Promise.resolve();
+    var op = colaCuerpo[0];
+    return api('cuerpoAdd', { id: op.id, fecha: op.fecha, tipo: op.tipo, valor: op.valor }).then(function () {
+      colaCuerpo.shift(); ls.set('colaCuerpo', colaCuerpo); return paso();
+    }, function (e) {
+      if (e && (e.codigo === 'red' || e.codigo === 'auth' || e.codigo === 'busy')) throw e;
+      colaCuerpo.shift(); ls.set('colaCuerpo', colaCuerpo);
+      toast('Un registro de ' + op.tipo + ' no se pudo guardar en la nube (' + msgError(e) + ')', true); return paso();
+    });
+  }
+  return paso().catch(function () {});
+}
+function cargarCuerpo() {
+  return api('cuerpoGet').then(function (j) {
+    if (!Array.isArray(j.filas)) return;
+    var lista = [];
+    j.filas.forEach(function (r) {
+      if (!Array.isArray(r)) return;
+      var f = String(r[0]).slice(0, 10), t = String(r[1]), v = Number(r[2]);
+      var rg = rangoCuerpo(t);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(f) && tipoValido(t) && isFinite(v) && v >= rg[0] && v <= rg[1]) lista.push({ f: f, t: t, v: v });
+    });
+    colaCuerpo.forEach(function (q) { lista.push({ f: q.fecha, t: q.tipo, v: q.valor }); });
+    cuerpo = lista; ls.set('cuerpo', cuerpo);
+  }, function () {});
+}
+function abrirRegistroCuerpo(tipo, unidad, inicial) {
+  var rg = rangoCuerpo(tipo), capa;
+  var val = el('input', { type: 'number', inputMode: 'decimal', min: String(rg[0]), max: String(rg[1]), step: '0.1', value: inicial ? String(inicial) : '' });
+  var fec = el('input', { type: 'date', min: '2000-01-01', max: hoyStr(), value: hoyStr() });
+  var info = el('p'), guardar = el('button', { type: 'button', class: 'btn pri', text: 'Guardar' });
+  function vista() {
+    var v = Number(val.value), f = fec.value;
+    var ok = val.value !== '' && isFinite(v) && v >= rg[0] && v <= rg[1] && /^\d{4}-\d{2}-\d{2}$/.test(f) && f >= '2000-01-01' && f <= hoyStr();
+    guardar.disabled = !ok;
+    info.textContent = ok ? ' ' : 'Escribe un valor entre ' + rg[0] + ' y ' + rg[1] + ' ' + unidad + ' y una fecha válida.';
+  }
+  val.addEventListener('input', vista); fec.addEventListener('input', vista); vista();
+  guardar.addEventListener('click', function () {
+    var v = Number(val.value), f = fec.value;
+    if (!(isFinite(v) && v >= rg[0] && v <= rg[1] && /^\d{4}-\d{2}-\d{2}$/.test(f) && f >= '2000-01-01' && f <= hoyStr())) return;
+    addCuerpo(tipo, r1(v), f); capa.remove(); renderProg(); toast('✅ ' + tipo + ' guardado');
+  });
+  capa = el('div', { class: 'modal' }, el('div', { class: 'caja' },
+    el('h3', { text: tipo === 'Peso' ? 'Actualizar progreso' : tipo }),
+    el('p', { text: tipo === 'Peso' ? 'Escribe tu peso actual.' : 'Escribe tu nueva medida.' }),
+    el('label', { text: tipo === 'Peso' ? 'Peso (kg)' : 'Medida (cm)' }), val,
+    el('label', { text: 'Fecha del registro' }), fec, info, guardar,
+    el('button', { type: 'button', class: 'btn sec', text: 'Cancelar', on: { click: function () { capa.remove(); } } })));
+  document.body.append(capa);
+  setTimeout(function () { val.focus(); }, 150);
+}
+function grafPeso(s, meta) {
+  var W = 320, H = 170, pl = 38, pr = 12, pt = 14, pb = 26;
+  var pts = s.slice(-60), t0 = parseYmd(pts[0].f).getTime(), t1 = parseYmd(pts[pts.length - 1].f).getTime();
+  var min = Infinity, max = -Infinity;
+  pts.forEach(function (p) { min = Math.min(min, p.v); max = Math.max(max, p.v); });
+  if (meta > 0) { min = Math.min(min, meta); max = Math.max(max, meta); }
+  var pad = Math.max(0.5, (max - min) * 0.15); min -= pad; max += pad;
+  function X(f) { return t1 === t0 ? (pl + W - pr) / 2 : pl + (parseYmd(f).getTime() - t0) / (t1 - t0) * (W - pl - pr); }
+  function Y(v) { return pt + (max - v) / (max - min) * (H - pt - pb); }
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'graf', role: 'img', 'aria-label': 'Gráfica del peso' });
+  for (var i = 0; i < 4; i++) {
+    var v = max - (max - min) * i / 3, y = Y(v);
+    svg.append(sv('line', { x1: pl, x2: W - pr, y1: y, y2: y, stroke: '#eceff1', 'stroke-width': 1 }));
+    var tx = sv('text', { x: pl - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: '#6b7280' }); tx.textContent = String(r1(v)); svg.append(tx);
+  }
+  if (meta > 0) {
+    svg.append(sv('line', { x1: pl, x2: W - pr, y1: Y(meta), y2: Y(meta), stroke: '#2ecc71', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    var tm = sv('text', { x: W - pr, y: Y(meta) - 4, 'text-anchor': 'end', 'font-size': 10, fill: '#1f8f4e' }); tm.textContent = 'meta'; svg.append(tm);
+  }
+  if (pts.length > 1) svg.append(sv('polyline', { points: pts.map(function (p) { return X(p.f) + ',' + Y(p.v); }).join(' '), fill: 'none', stroke: '#e0525e', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+  var info = el('div', { class: 'graf-i', text: '' });
+  function sel(p) { info.textContent = r1(p.v) + ' kg · ' + fechaCorta(p.f); }
+  pts.forEach(function (p) {
+    svg.append(sv('circle', { cx: X(p.f), cy: Y(p.v), r: 3.5, fill: '#e0525e' }));
+    var hit = sv('circle', { cx: X(p.f), cy: Y(p.v), r: 13, fill: 'transparent' });
+    hit.addEventListener('click', function () { sel(p); }); svg.append(hit);
+  });
+  var a = sv('text', { x: pl, y: H - 8, 'text-anchor': 'start', 'font-size': 10, fill: '#6b7280' }); a.textContent = fechaCorta(pts[0].f); svg.append(a);
+  if (pts.length > 1) { var b = sv('text', { x: W - pr, y: H - 8, 'text-anchor': 'end', 'font-size': 10, fill: '#6b7280' }); b.textContent = fechaCorta(pts[pts.length - 1].f); svg.append(b); }
+  sel(pts[pts.length - 1]);
+  return el('div', null, svg, info);
+}
+function renderProg() {
+  var cont = $('prog-cont'); if (!cont) return;
+  cont.replaceChildren();
+  var s = serie('Peso'), act = s.length ? s[s.length - 1] : null, ini = s.length ? s[0] : null, meta = perfil.metaPeso;
+  var pct = null, lograda = false;
+  if (act && ini && meta > 0) {
+    pct = ini.v === meta ? (act.v === meta ? 100 : 0) : clamp((act.v - ini.v) / (meta - ini.v) * 100, 0, 100);
+    lograda = (ini.v > meta && act.v <= meta) || (ini.v < meta && act.v >= meta) || act.v === meta;
+  }
+  cont.append(
+    el('header', { class: 'top' }, el('div', null, el('div', { class: 'hoy', text: 'Hoy' }), el('div', { class: 'fecha', text: fechaLarga(new Date()) })),
+      el('div', { class: 'acciones' }, el('button', { type: 'button', class: 'icono', 'aria-label': 'Perfil', text: '👤', on: { click: abrirPerfil } }))),
+    el('div', { class: 'card' },
+      el('div', { class: 'card-t' }, el('span', { text: 'Registro de progreso' }),
+        meta > 0 ? el('span', { class: 'meta' + (lograda ? ' ok' : ''), text: (lograda ? '✓ ' : '🎯 ') + r1(meta) + ' kg' }) : null),
+      el('div', { class: 'peso-g' }, el('b', { text: act ? String(r1(act.v)) : '--' }), ' kg'),
+      el('div', { class: 'bar grande' }, el('i', { style: 'width:' + (pct === null ? 0 : pct) + '%' })),
+      el('small', { class: 'nota', text: pct !== null ? 'Avance hacia tu meta: ' + pct.toFixed(1) + ' %' : (meta > 0 ? 'Registra tu peso para ver el avance.' : 'Define tu meta de peso en Perfil 👤') }),
+      el('button', { type: 'button', class: 'btn pri', text: 'Actualizar progreso', on: { click: function () { abrirRegistroCuerpo('Peso', 'kg', act ? act.v : ''); } } })),
+    el('div', { class: 'card' },
+      el('div', { class: 'card-t' }, el('span', { text: 'Peso' }), el('span', { class: 'meta', text: act ? 'Último ' + r1(act.v) + ' kg' : '' })),
+      s.length ? grafPeso(s, meta) : el('div', { class: 'vacio chico', text: 'Registra tu peso para ver la gráfica.' })),
+    el('h4', { class: 'seccion', text: 'Medidas corporales' }),
+    el('div', { class: 'medidas' }, MEDIDAS.map(function (m) {
+      var sm = serie(m), u = sm.length ? sm[sm.length - 1] : null, p = sm.length > 1 ? sm[sm.length - 2] : null;
+      var d = u && p ? r1(u.v - p.v) : null;
+      return el('button', { type: 'button', class: 'med', on: { click: function () { abrirRegistroCuerpo(m, 'cm', u ? u.v : ''); } } },
+        el('div', { class: 'med-t' }, el('span', { text: m }), el('span', { text: '>' })),
+        el('div', { class: 'med-v' }, el('b', { text: u ? String(r1(u.v)) : '--' }), u ? ' cm' : ''),
+        el('small', { text: d === null ? (u ? fechaCorta(u.f) : 'Sin registros') : (d > 0 ? '+' : '') + d + ' cm · ' + fechaCorta(u.f) }));
+    })));
+}
+
 /* ================= sincronización ================= */
 function cargarHist() {
   return api('diasGet').then(function (j) {
@@ -925,9 +1279,9 @@ function sincronizar(forzar) {
   if (!sesion || sincBusy) return Promise.resolve();
   if (!forzar && Date.now() - ultimoSinc < 300000) return Promise.resolve();
   sincBusy = true; ultimoSinc = Date.now();
-  return vaciarColaAlim().then(vaciarCola).then(function () { return perfilPend ? enviarPerfil() : null; })
-    .then(function () { return sincAlimentos(false); }).then(cargarHist)
-    .then(function () { sincBusy = false; }, function () { sincBusy = false; });
+  return vaciarColaAlim().then(vaciarCola).then(vaciarColaCuerpo).then(function () { return perfilPend ? enviarPerfil() : null; })
+    .then(function () { return sincAlimentos(false); }).then(cargarHist).then(cargarCuerpo)
+    .then(function () { sincBusy = false; if (!$('v-prog').hidden) renderProg(); renderNut(); }, function () { sincBusy = false; });
 }
 
 /* ================= instalación como app ================= */

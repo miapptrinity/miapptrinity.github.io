@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gx28/kbbB7vqGy12/y2EDbGBiAcnKdb1jvXymbqojNc='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kGG8zmHhPmBDAwYhEyoTmBL5i+hyHzsGVENfd6kdtnE='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
 <meta name="theme-color" content="#e0525e">
@@ -89,7 +89,7 @@ input,select{font-family:inherit;font-size:16px}
 .ops{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:26px}
 .op{border:0;background:none;color:#fff;text-align:center;font-size:12px}
 .op i{display:flex;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);align-items:center;justify-content:center;font-style:normal;font-size:26px;margin:0 auto 6px}
-.op.act i{background:#fff}
+.op.on i{background:#fff}
 .op.off{opacity:.45}
 .diario{padding:0 14px 40px;max-width:520px;margin:0 auto}
 .dh{color:var(--gris);font-size:13px;margin:14px 0 6px}
@@ -200,6 +200,18 @@ tr.ina select,tr.ina input.food{background:#f0f0f0;color:#aaa;border-color:#eee}
 .pend{font-size:11px;color:var(--naranja);font-weight:700}
 .med small.pend{color:var(--naranja)}
 .card-btn{font-weight:700;display:flex;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;justify-content:space-between}
+
+.caja textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--borde);border-radius:10px;font:inherit;resize:vertical;min-height:90px}
+.iaaviso{margin:10px 14px 0;color:var(--gris);font-size:12px;line-height:1.4}
+.iaw{padding:4px 0 110px}
+.iar{background:#f7f8f8;border-radius:14px;padding:10px;margin:8px 12px}
+.iar-t{display:flex;gap:8px;align-items:center}
+.iar input[type=text]{flex:1;min-width:0;padding:9px;border:1px solid var(--borde);border-radius:10px;font-weight:700;background:#fff}
+.iar-c{display:flex;gap:8px;align-items:center;margin:8px 0 4px;color:var(--gris)}
+.iar-c input{width:110px;padding:9px;border:1px solid var(--borde);border-radius:10px;background:#fff}
+.iar small{display:block;color:var(--gris);font-size:12px}
+.pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borde);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.iat{font-size:12px;color:var(--gris);text-align:center;margin-bottom:8px;min-height:15px}
 </style>
 </head>
 <body>
@@ -305,6 +317,8 @@ var ERRORES = {
   full: 'Se alcanzó el límite permitido.',
   nf: 'No se encontró el elemento.',
   red: 'Sin conexión con la nube.',
+  cuota: 'Llegaste al límite de usos de IA de hoy. Mañana se reinicia.',
+  ia: 'La IA no pudo responder ahora. Intenta de nuevo en un momento.',
   err: 'Error del servidor. Intenta más tarde.'
 };
 
@@ -468,7 +482,7 @@ function api(a, datos) {
     if (!j || j.ok !== true) {
       var c = (j && typeof j.e === 'string') ? j.e : 'err';
       if (c === 'auth' && conSesion) sesionExpirada();
-      throw { codigo: c };
+      throw { codigo: c, http: Number(j && j.http) || 0 };
     }
     return j;
   });
@@ -797,15 +811,139 @@ function abrirDuracion(act, alTerminar) {
 function abrirOpciones(comida) {
   var capa = el('div', { class: 'capa oscura' });
   function op(ic, txt, activo, fn) {
-    return el('button', { type: 'button', class: 'op' + (activo ? ' act' : ' off'), on: { click: fn } }, el('i', { text: ic }), txt);
+    return el('button', { type: 'button', class: 'op' + (activo ? ' on' : ' off'), on: { click: fn } }, el('i', { text: ic }), txt);
   }
   function pronto() { toast('Disponible en una fase posterior'); }
   capa.append(
     el('button', { class: 'cerrar', type: 'button', text: '✕', 'aria-label': 'Cerrar', on: { click: function () { capa.remove(); } } }),
     el('div', { class: 'capa-t', text: comida }),
-    el('div', { class: 'ops' }, op('📷', 'Escanear', false, pronto), op('🎤', 'Describe', false, pronto),
+    el('div', { class: 'ops' }, op('📷', 'Escanear', true, function () { capa.remove(); abrirEscanear(comida); }), op('🎤', 'Describe', true, function () { capa.remove(); abrirDescribe(comida); }),
       op('🔍', 'Buscar', true, function () { capa.remove(); abrirBuscar(comida); })));
   document.body.append(capa);
+}
+
+/* ================= IA: Escanear y Describe (Gemini vía el script; la clave nunca está en la app) ================= */
+function iaEspera() {
+  var capa = el('div', { class: 'modal' }, el('div', { class: 'caja' }, el('h3', { text: 'Analizando…' }), el('p', { text: 'Esto puede tardar unos segundos.' })));
+  document.body.append(capa); return capa;
+}
+function iaPedir(datos, comida, capaPrev) {
+  var esp = iaEspera();
+  api('ia', datos).then(function (j) {
+    esp.remove(); if (capaPrev) capaPrev.remove();
+    iaResultado(Array.isArray(j.alimentos) ? j.alimentos : [], comida);
+  }, function (e) {
+    esp.remove();
+    var m = e && e.codigo === 'ia' && (e.http === 429 || e.http === 503) ? 'La IA está saturada. Espera un minuto e intenta de nuevo.' : msgError(e);
+    toast(m, true);
+  });
+}
+function fotoAJpeg(file) {
+  if (!file || !/^image\//.test(file.type) || file.size > 25000000) return Promise.reject({ codigo: 'bad' });
+  return createImageBitmap(file).then(function (bm) {
+    var esc = Math.min(1, 800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bm.width * esc)); c.height = Math.max(1, Math.round(bm.height * esc));
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    if (bm.close) bm.close();
+    var q = 0.7, b;
+    do { b = c.toDataURL('image/jpeg', q).split(',')[1]; q -= 0.1; } while (b.length > 240000 && q > 0.2);
+    if (b.length > 240000) throw { codigo: 'bad' };
+    return b;
+  }, function () { throw { codigo: 'bad' }; });
+}
+function abrirEscanear(comida) {
+  var capa;
+  function elegir(camara) {
+    var inp = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+    if (camara) inp.setAttribute('capture', 'environment');
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      var esp = iaEspera();
+      fotoAJpeg(f).then(function (b64) { esp.remove(); iaPedir({ modo: 'foto', img: b64 }, comida, capa); },
+        function (e) { esp.remove(); toast(msgError(e), true); });
+    });
+    capa.append(inp); inp.click();
+  }
+  capa = el('div', { class: 'modal' }, el('div', { class: 'caja' },
+    el('h3', { text: 'Escanear · ' + comida }),
+    el('p', { text: 'Toma o elige una foto de tu plato. La IA estima los alimentos y sus porciones; la foto no se guarda.' }),
+    el('button', { type: 'button', class: 'btn pri', text: '📷 Tomar foto', on: { click: function () { elegir(true); } } }),
+    el('button', { type: 'button', class: 'btn sec', text: '🖼️ Elegir de la galería', on: { click: function () { elegir(false); } } }),
+    el('button', { type: 'button', class: 'btn sec', text: 'Cancelar', on: { click: function () { capa.remove(); } } })));
+  document.body.append(capa);
+}
+function abrirDescribe(comida) {
+  var capa, txt = el('textarea', { maxLength: 400, rows: 4, placeholder: 'Ej.: dos huevos revueltos con frijoles y una tortilla de maíz', autocomplete: 'off' });
+  var ir = el('button', { type: 'button', class: 'btn pri', text: 'Analizar', disabled: true });
+  txt.addEventListener('input', function () { ir.disabled = !txt.value.trim(); });
+  ir.addEventListener('click', function () { var t = txt.value.trim(); if (t) iaPedir({ modo: 'texto', texto: t.slice(0, 400) }, comida, capa); });
+  capa = el('div', { class: 'modal' }, el('div', { class: 'caja' },
+    el('h3', { text: 'Describe · ' + comida }),
+    el('p', { text: 'Escribe lo que comiste. Puedes dictarlo con el micrófono del teclado.' }),
+    txt, ir,
+    el('button', { type: 'button', class: 'btn sec', text: 'Cancelar', on: { click: function () { capa.remove(); } } })));
+  document.body.append(capa);
+  setTimeout(function () { txt.focus(); }, 150);
+}
+function iaResultado(lista, comida) {
+  var capa = el('div', { class: 'capa' }), cuerpo = el('div', { class: 'iaw' }), tot = el('div', { class: 'iat' });
+  var filas = lista.map(function (a) {
+    var cant = Number(a.cant !== undefined ? a.cant : a.cantidad);
+    return { b: { cant: cant > 0 ? cant : 1, kcal: Number(a.kcal) || 0, prot: Number(a.prot) || 0, grasa: Number(a.grasa) || 0, carb: Number(a.carb) || 0, fibra: Number(a.fibra) || 0 },
+      unidad: a.unidad === 'mililitros' ? 'mililitros' : 'gramos', nombre: limpiaNombreAlim(a.nombre || ''), vivo: true };
+  });
+  function valores(f) {
+    var q = Number(f.qty.value), ok = isFinite(q) && q > 0 && q <= 100000, k = ok ? q / f.b.cant : 0;
+    return { ok: ok, q: q, kcal: f.b.kcal * k, prot: f.b.prot * k, grasa: f.b.grasa * k, carb: f.b.carb * k, fibra: f.b.fibra * k };
+  }
+  function recalcular() {
+    var t = { kcal: 0, prot: 0, grasa: 0, carb: 0 }, n = 0;
+    filas.forEach(function (f) {
+      if (!f.vivo) return;
+      var v = valores(f);
+      f.info.textContent = v.ok ? r0(v.kcal) + ' kcal · P ' + r0(v.prot) + ' · G ' + r0(v.grasa) + ' · C ' + r0(v.carb) : 'Escribe una cantidad mayor que 0';
+      if (v.ok && f.nom.value.trim()) { n++; t.kcal += v.kcal; t.prot += v.prot; t.grasa += v.grasa; t.carb += v.carb; }
+    });
+    tot.textContent = n ? 'Total: ' + r0(t.kcal) + ' kcal · P ' + r0(t.prot) + ' g · G ' + r0(t.grasa) + ' g · C ' + r0(t.carb) + ' g' : '';
+    reg.disabled = !n;
+  }
+  var reg = el('button', { type: 'button', class: 'btn pri', text: 'Registrar en ' + comida });
+  filas.forEach(function (f) {
+    f.nom = el('input', { type: 'text', maxLength: 60, value: f.nombre, 'aria-label': 'Alimento' });
+    f.qty = el('input', { type: 'number', step: 'any', min: '0', inputMode: 'decimal', value: String(Math.round(f.b.cant * 10) / 10), 'aria-label': 'Cantidad' });
+    f.info = el('small');
+    f.nom.addEventListener('input', recalcular); f.qty.addEventListener('input', recalcular);
+    f.tr = el('div', { class: 'iar' },
+      el('div', { class: 'iar-t' }, f.nom, el('button', { type: 'button', class: 'ib', text: '✕', 'aria-label': 'Quitar', on: { click: function () { f.vivo = false; f.tr.remove(); recalcular(); } } })),
+      el('div', { class: 'iar-c' }, f.qty, el('span', { text: f.unidad === 'mililitros' ? 'ml' : 'g' })), f.info);
+    cuerpo.append(f.tr);
+  });
+  if (!filas.length) cuerpo.append(el('div', { class: 'vacio', text: 'No se detectaron alimentos. Intenta con otra foto o descríbelo con más detalle.' }));
+  reg.addEventListener('click', function () {
+    var hora = hhmm(), n = 0;
+    filas.forEach(function (f) {
+      if (!f.vivo) return;
+      var v = valores(f), nombre = limpiaNombreAlim(f.nom.value);
+      if (!v.ok || !nombre) return;
+      hoy.reg.push({ id: uuid(), comida: comida, nombre: nombre, cant: v.q, unidad: f.unidad, gramos: v.q, kcal: v.kcal, prot: v.prot, grasa: v.grasa, carb: v.carb, fibra: v.fibra, hora: hora });
+      n++;
+    });
+    if (!n) return;
+    guardarHoy(); renderNut(); capa.remove();
+    toast('✅ ' + n + ' alimento' + (n > 1 ? 's' : '') + ' registrado' + (n > 1 ? 's' : '') + ' en ' + comida);
+  });
+  function cerrar() {
+    if (!filas.some(function (f) { return f.vivo; })) { capa.remove(); return; }
+    dialogo('Descartar', '¿Descartar el resultado sin registrarlo?', [{ t: 'Sí, descartar', c: 'peligro', f: function () { capa.remove(); } }, { t: 'Seguir editando', c: 'sec' }]);
+  }
+  capa.append(
+    el('div', { class: 'barra' }, el('span'), el('div', { class: 'barra-t', text: 'Resultado IA · ' + comida }),
+      el('button', { class: 'ib', type: 'button', text: '✕', 'aria-label': 'Cerrar', on: { click: cerrar } })),
+    el('p', { class: 'iaaviso', text: 'Son estimaciones de la IA. Revisa los nombres y ajusta las cantidades antes de registrar.' }),
+    cuerpo,
+    el('div', { class: 'pie' }, tot, reg));
+  document.body.append(capa);
+  recalcular();
 }
 
 /* ================= Buscar (tabla de alimentos) ================= */
@@ -1289,7 +1427,7 @@ function grafPeso(s, meta, unidad) {
   }
   if (pts.length > 1) svg.append(sv('polyline', { points: pts.map(function (p) { return X(p.f) + ',' + Y(p.v); }).join(' '), fill: 'none', stroke: '#e0525e', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
   var info = el('div', { class: 'graf-i', text: '' });
-  var lab = sv('text', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#1f2937' });
+  var lab = sv('text', { 'text-anchor': 'middle', 'font-size': 10, fill: '#6b7280' });
   function sel(p) {
     info.textContent = fechaCorta(p.f);
     var x = Math.max(pl + 24, Math.min(W - pr - 24, X(p.f))), y = Y(p.v);
